@@ -1,21 +1,12 @@
 """
 src/rag/multilingual_chat.py
 --------------------------------
-NEW — Multilingual Voice AI feature.
-
-Extends src/rag/qa_chain.py (unmodified) so the AI Assistant can be asked
-a question in Telugu, Hindi, Tamil, Kannada, or English and reply in that
-same language — without translating or re-indexing bank_policy.pdf.
-
-The policy document stays English-only in FAISS. Retrieval is unchanged;
-only the answer-generation prompt changes, instructing the LLM to reason
-over the retrieved English chunks but respond in the target language. This
-keeps the existing RAG pipeline (LangChain + FAISS + Groq/Llama 3) exactly
-as-is — this module only adds a language-aware prompt on top of it.
+Multilingual Voice AI feature.
 """
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 
 from config import GROQ_API_KEY, RAG_TOP_K
@@ -23,11 +14,14 @@ from src.rag.qa_chain import PolicyAssistant
 from src.utils.language import SUPPORTED_LANGUAGES, detect_language, language_name
 from src.utils.logger import get_logger
 
-logger = get_logger(__name__)
+# Import Safety & Observability
+from src.safety.guardrails import Guardrails
+from src.safety.semantic_cache import get_semantic_cache
+from src.safety.telemetry import Telemetry
 
-# Localized "not found in policy" refusal — kept static (no LLM call needed)
-# so the one guarantee that matters most (never hallucinate) never depends
-# on a translation call succeeding.
+logger = get_logger(__name__)
+semantic_cache = get_semantic_cache()
+
 _NOT_FOUND_TRANSLATIONS = {
     "en": "I couldn't find this in the bank policy.",
     "hi": "मुझे यह जानकारी बैंक की नीति में नहीं मिली।",
@@ -62,11 +56,12 @@ class MultilingualAnswer:
     language: str
     source_chunks: list[str] = field(default_factory=list)
     grounded: bool = True
+    cached: bool = False
 
 
 def ask_multilingual(question: str, lang: str | None = None, top_k: int = RAG_TOP_K) -> MultilingualAnswer:
-    """Same retrieval as PolicyAssistant.ask(), but the answer is generated
-    in `lang` (auto-detected from `question` if not given)."""
+    start_time = time.time()
+    
     target_lang = lang or detect_language(question)
     if target_lang not in SUPPORTED_LANGUAGES:
         target_lang = "en"
@@ -76,18 +71,39 @@ def ask_multilingual(question: str, lang: str | None = None, top_k: int = RAG_TO
             answer=_NOT_FOUND_TRANSLATIONS[target_lang], language=target_lang, grounded=False
         )
 
+    # 1. INPUT GUARDRAIL
+    is_safe, block_msg = Guardrails.check_input(question)
+    if not is_safe:
+        latency = (time.time() - start_time) * 1000
+        Telemetry.log_event("query", question, latency, guardrail_triggered=True)
+        logger.warning("Guardrail blocked multilingual query: %s", question)
+        return MultilingualAnswer(
+            answer=block_msg, language=target_lang, grounded=False, cached=False
+        )
+
+    # 2. SEMANTIC CACHE
+    cached_answer = semantic_cache.get(question)
+    if cached_answer:
+        latency = (time.time() - start_time) * 1000
+        Telemetry.log_event("query", question, latency, cache_hit=True)
+        logger.info("Semantic cache hit for multilingual question: %r", question)
+        return MultilingualAnswer(
+            answer=cached_answer, language=target_lang, grounded=True, cached=True
+        )
+
     if not GROQ_API_KEY:
         raise RuntimeError(
             "GROQ_API_KEY is not set. Add it to your .env file (see .env.example)."
         )
 
-    # Reuse the existing cached FAISS index and Groq client rather than
-    # duplicating their setup/config.
+    # 3. RETRIEVAL & LLM
     vectorstore = PolicyAssistant._get_vectorstore()
     docs = vectorstore.similarity_search(question, k=top_k)
 
     if not docs:
         logger.info("No chunks retrieved for question (lang=%s): %s", target_lang, question)
+        latency = (time.time() - start_time) * 1000
+        Telemetry.log_event("query", question, latency)
         return MultilingualAnswer(
             answer=_NOT_FOUND_TRANSLATIONS[target_lang], language=target_lang, grounded=False
         )
@@ -110,20 +126,28 @@ def ask_multilingual(question: str, lang: str | None = None, top_k: int = RAG_TO
     answer_text = response.content.strip()
     grounded = _NOT_FOUND_TRANSLATIONS[target_lang] not in answer_text
 
+    # 4. OUTPUT GUARDRAIL
+    safe_answer = Guardrails.check_output(answer_text)
+
+    # 5. SAVE TO CACHE & LOG TELEMETRY
+    if grounded:
+        semantic_cache.put(question, safe_answer)
+
+    latency = (time.time() - start_time) * 1000
+    Telemetry.log_event("query", question, latency)
+
     logger.info("Multilingual RAG answer grounded=%s lang=%s", grounded, target_lang)
     return MultilingualAnswer(
-        answer=answer_text,
+        answer=safe_answer,
         language=target_lang,
         source_chunks=[d.page_content for d in docs],
         grounded=grounded,
+        cached=False,
     )
 
 
 def translate_text(text: str, target_lang: str) -> str:
-    """Small helper used to render the final loan decision/explanation
-    (produced in English by the unchanged rule engine + explainer) in the
-    customer's language. Not used for policy Q&A — that path never
-    translates, it generates directly in the target language."""
+    """Small helper used to render the final loan decision/explanation..."""
     if target_lang not in SUPPORTED_LANGUAGES or target_lang == "en":
         return text
     if not GROQ_API_KEY or not text.strip():
@@ -139,6 +163,6 @@ def translate_text(text: str, target_lang: str) -> str:
     try:
         response = llm.invoke([{"role": "user", "content": prompt}])
         return response.content.strip()
-    except Exception as exc:  # noqa: BLE001 — a translation failure should show English, not crash
+    except Exception as exc:
         logger.warning("Translation to %s failed (%s) — showing English.", target_lang, exc)
         return text

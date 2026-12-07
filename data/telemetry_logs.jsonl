@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-03T12:13:26.561017", "event_type": "query", "query": "how to bake a cake?", "latency_ms": 0.45, "cache_hit": false, "guardrail_triggered": true}
+{"timestamp": "2026-12-03T12:13:41.892635", "event_type": "query", "query": "What is the minimum CIBIL score required?", "latency_ms": 9977.81, "cache_hit": false, "guardrail_triggered": false}
+{"timestamp": "2026-12-03T12:13:45.793562", "event_type": "query", "query": "What is the minimum CIBIL score required?", "latency_ms": 42.94, "cache_hit": true, "guardrail_triggered": false}

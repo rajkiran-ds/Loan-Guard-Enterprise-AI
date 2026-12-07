@@ -24,7 +24,7 @@ from src.decision.rule_engine import ApplicantSnapshot, evaluate
 from src.ml.model import RiskModel
 from src.rag.multilingual_chat import translate_text
 from src.utils.language import SUPPORTED_LANGUAGES, detect_language, language_name
-from src.utils.ui_theme import apply_theme, badge
+from src.utils.ui_theme import badge
 from src.utils.validators import (
     validate_aadhaar,
     validate_age,
@@ -38,7 +38,6 @@ from src.utils.validators import (
 from src.voice.stt import SpeechToText
 from src.voice.tts import synthesize
 
-apply_theme("Apply for Loan")
 prefill = st.session_state.get("ocr_prefill", {})
 
 st.markdown('<div class="lg-kicker">Feature 2 · Conversational Interview</div>', unsafe_allow_html=True)

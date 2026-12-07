@@ -264,3 +264,114 @@
 2026-11-24 14:22:49 | INFO     | src.ml.model | Risk prediction: probability=0.2237 category=Medium
 2026-11-24 14:22:49 | INFO     | src.decision.rule_engine | Decision: Approved with Review via Rule 3 — Conditional, loan=333333.33 rate=0.135
 2026-11-24 18:44:03 | INFO     | src.database.db | Database initialized at data\loanguard.db
+2026-12-03 09:26:22 | INFO     | src.database.db | Database initialized at data\loanguard.db
+2026-12-03 09:27:59 | INFO     | src.database.db | Database initialized at data\loanguard.db
+2026-12-03 09:28:07 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:28:15 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 09:28:17 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 09:28:18 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 09:37:19 | INFO     | src.database.db | Database initialized at data\loanguard.db
+2026-12-03 09:54:30 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:54:38 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 09:54:40 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 09:54:41 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 09:55:55 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:55:56 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 09:55:58 | INFO     | src.voice.tts | Synthesized 174 chars of speech in lang=en
+2026-12-03 09:56:18 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:56:19 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 09:56:21 | INFO     | src.voice.tts | Synthesized 174 chars of speech in lang=en
+2026-12-03 09:57:01 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:57:02 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 09:57:05 | INFO     | src.voice.tts | Synthesized 175 chars of speech in lang=en
+2026-12-03 09:59:44 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 09:59:45 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=False lang=en
+2026-12-03 09:59:46 | INFO     | src.voice.tts | Synthesized 40 chars of speech in lang=en
+2026-12-03 10:06:31 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 10:06:42 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 10:06:44 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 10:23:08 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 10:23:15 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 10:23:16 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 10:23:17 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:30:04 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:30:12 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 11:30:14 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:30:15 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:30:32 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:30:34 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:30:34 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:30:51 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:30:51 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:30:52 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:31:07 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:31:08 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:31:14 | INFO     | src.voice.tts | Synthesized 480 chars of speech in lang=en
+2026-12-03 11:31:18 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:31:19 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:31:24 | INFO     | src.voice.tts | Synthesized 442 chars of speech in lang=en
+2026-12-03 11:34:22 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:34:29 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 11:34:31 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:34:32 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:34:34 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:34:35 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:34:36 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:34:38 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:34:38 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:34:39 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:34:46 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:34:47 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:34:47 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:48:10 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:48:18 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 11:48:19 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:48:20 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:48:23 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:48:24 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:48:25 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:55:01 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:55:09 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 11:55:11 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:55:12 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:55:17 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:55:18 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:55:19 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 11:55:22 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 11:55:23 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 11:55:24 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 12:00:56 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:01:03 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 12:01:05 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:01:06 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 12:01:09 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:01:10 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:01:10 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 12:01:14 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:01:15 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:01:16 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 12:01:34 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:01:36 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:01:40 | INFO     | src.voice.tts | Synthesized 309 chars of speech in lang=en
+2026-12-03 12:01:54 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:01:56 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:02:04 | INFO     | src.voice.tts | Synthesized 661 chars of speech in lang=en
+2026-12-03 12:02:23 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:02:25 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:02:30 | INFO     | src.voice.tts | Synthesized 362 chars of speech in lang=en
+2026-12-03 12:03:57 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:03:58 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=False lang=en
+2026-12-03 12:03:59 | INFO     | src.voice.tts | Synthesized 40 chars of speech in lang=en
+2026-12-03 12:04:23 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:04:24 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=False lang=en
+2026-12-03 12:04:25 | INFO     | src.voice.tts | Synthesized 40 chars of speech in lang=en
+2026-12-03 12:13:26 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:13:26 | WARNING  | src.rag.multilingual_chat | Guardrail blocked multilingual query: how to bake a cake?
+2026-12-03 12:13:27 | INFO     | src.voice.tts | Synthesized 63 chars of speech in lang=en
+2026-12-03 12:13:31 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:13:40 | INFO     | src.rag.vectorstore | Loading cached FAISS index from data\faiss_index
+2026-12-03 12:13:41 | INFO     | src.rag.multilingual_chat | Multilingual RAG answer grounded=True lang=en
+2026-12-03 12:13:42 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en
+2026-12-03 12:13:45 | INFO     | src.utils.language | Language detected via langdetect: en
+2026-12-03 12:13:45 | INFO     | src.rag.multilingual_chat | Semantic cache hit for multilingual question: 'What is the minimum CIBIL score required?'
+2026-12-03 12:13:46 | INFO     | src.voice.tts | Synthesized 44 chars of speech in lang=en

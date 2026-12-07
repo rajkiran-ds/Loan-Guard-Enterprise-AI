@@ -7,12 +7,8 @@ Wraps PaddleOCR to extract raw text from uploaded PAN / Aadhaar / salary
 slip images, then applies light regex parsing on top to auto-fill the
 customer profile fields used by the AI interview (FEATURE 2).
 
-PaddleOCR's model weights are large and download on first use, which is
-often unavailable in locked-down/offline environments. To keep the rest
-of the app usable even then, `OCRExtractor` degrades gracefully: if
-PaddleOCR can't be imported or initialized, `.extract()` returns an empty
-result with `engine_available=False` instead of crashing the app, and the
-Streamlit UI falls back to manual entry.
+UPDATED: Uses @st.cache_resource so the heavy PaddleOCR engine loads only
+ONCE and stays in memory, making the app instantly responsive.
 """
 
 from __future__ import annotations
@@ -20,6 +16,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+import streamlit as st
 
 from src.utils.logger import get_logger
 
@@ -38,27 +35,26 @@ class OCRResult:
     engine_available: bool = True
 
 
+# 1. New Cached Function for PaddleOCR
+@st.cache_resource(show_spinner="Loading OCR Engine (First time only)...")
+def get_ocr_engine():
+    """Loads PaddleOCR once and caches it in Streamlit memory."""
+    try:
+        from paddleocr import PaddleOCR  # heavy import, done lazily
+
+        engine = PaddleOCR(use_angle_cls=True, lang="en", show_log=False)
+        logger.info("PaddleOCR engine initialized and cached.")
+        return engine
+    except Exception as exc:  # noqa: BLE001 — any init failure should degrade, not crash
+        logger.warning("PaddleOCR unavailable (%s) — OCR will be disabled.", exc)
+        return None
+
+
 class OCRExtractor:
-    _ocr_engine = None
-    _init_attempted = False
-
-    @classmethod
-    def _get_engine(cls):
-        if cls._ocr_engine is not None or cls._init_attempted:
-            return cls._ocr_engine
-        cls._init_attempted = True
-        try:
-            from paddleocr import PaddleOCR  # heavy import, done lazily
-
-            cls._ocr_engine = PaddleOCR(use_angle_cls=True, lang="en", show_log=False)
-            logger.info("PaddleOCR engine initialized.")
-        except Exception as exc:  # noqa: BLE001 — any init failure should degrade, not crash
-            logger.warning("PaddleOCR unavailable (%s) — OCR will be disabled.", exc)
-            cls._ocr_engine = None
-        return cls._ocr_engine
-
     def extract(self, image_path: str | Path) -> OCRResult:
-        engine = self._get_engine()
+        # 2. Call the cached engine here
+        engine = get_ocr_engine()
+        
         if engine is None:
             return OCRResult(engine_available=False)
 

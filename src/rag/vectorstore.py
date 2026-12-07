@@ -15,6 +15,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from config import EMBEDDING_MODEL, VECTORSTORE_PATH
 from src.rag.loader import load_policy_chunks
 from src.utils.logger import get_logger
+import streamlit as st
 
 logger = get_logger(__name__)
 
@@ -28,6 +29,7 @@ def get_embeddings() -> HuggingFaceEmbeddings:
     return _embeddings
 
 
+@st.cache_resource(show_spinner="Loading Vector Database...")
 def build_vectorstore(force_rebuild: bool = False) -> FAISS:
     """Load a cached FAISS index if present, otherwise build one from the
     bank policy PDF and persist it."""

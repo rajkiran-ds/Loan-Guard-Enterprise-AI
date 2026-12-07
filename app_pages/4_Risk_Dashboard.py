@@ -11,9 +11,7 @@ import plotly.express as px
 import streamlit as st
 
 from src.database.db import list_applications_df
-from src.utils.ui_theme import apply_theme
 
-apply_theme("Risk Dashboard")
 
 st.markdown('<div class="lg-kicker">Feature 7</div>', unsafe_allow_html=True)
 st.title("📊 Executive Risk Dashboard")

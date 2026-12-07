@@ -15,9 +15,7 @@ import streamlit as st
 
 from config import UPLOADS_DIR
 from src.ocr.extractor import OCRExtractor
-from src.utils.ui_theme import apply_theme
 
-apply_theme("Upload Documents")
 st.session_state.setdefault("ocr_prefill", {})
 
 st.markdown('<div class="lg-kicker">Feature 3</div>', unsafe_allow_html=True)

@@ -12,9 +12,8 @@ import streamlit as st
 
 from src.database.db import get_application
 from src.decision.report_generator import generate_approval_report
-from src.utils.ui_theme import apply_theme, badge
+from src.utils.ui_theme import badge
 
-apply_theme("Approval Report")
 
 st.markdown('<div class="lg-kicker">Feature 9</div>', unsafe_allow_html=True)
 st.title("📄 Executive Approval Report")

@@ -1,11 +1,11 @@
 # 🏦 LoanGuard Enterprise AI
 
-**An Intelligent Personal Loan Origination System using RAG, LLMs, OCR, APIs, Machine Learning, and Agentic AI.**
+**An Intelligent Personal Loan Origination System using RAG, LLMs, OCR, APIs, Machine Learning, Agentic AI, and Enterprise Guardrails.**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.38-FF4B4B)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.2-EE4C2C)
-![LangGraph](https://img.shields.io/badge/LangGraph-0.0.30-orange)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-EE4C2C)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.2.11-orange)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED)
 
 ---
@@ -13,6 +13,8 @@
 ## Overview
 
 LoanGuard Enterprise AI is not a chatbot — it's a full personal-loan underwriting pipeline. A customer talks to an AI assistant grounded in the bank's actual policy document, gets interviewed conversationally instead of filling out a form, uploads ID documents for OCR verification, has their CIBIL score pulled through an API abstraction, gets scored by a trained PyTorch ML model, and is routed through an agentic workflow that includes a deterministic, auditable business rule engine and a human-in-the-loop review step for borderline cases.
+
+Every assistant request passes through input and output guardrails and a semantic cache, and every system event is logged to a telemetry stream that powers a live System Health page. LLM calls are traced with LangSmith.
 
 ## Business Problem
 
@@ -26,87 +28,102 @@ A bank wants to automate personal loan underwriting without losing transparency,
 
 ## Architecture
 
-See [docs/architecture.md](docs/architecture.md) for the full diagram and the reasoning behind the ML/policy separation.
+See [docs/architecture.md](docs/architecture.md) for the full diagrams and the reasoning behind the ML/policy separation.
 
 ```text
-Customer → RAG Assistant → OCR Verification → Mock CIBIL API →
+Underwriting path:
+Customer → Conversational Interview → OCR Verification → Mock CIBIL API →
 PyTorch Risk Model → LangGraph Agent (Rule Engine → Human-in-the-Loop) →
 Loan Amount + Rate → Database → Executive PDF Report
+
+Assistant path:
+Customer → Voice/Language Layer → Input Guardrails → Semantic Cache →
+RAG Assistant → Output Guardrails → Customer
+
+Observability:
+Assistant events → Telemetry (JSONL) → System Health page
+LLM calls → LangSmith traces
 ```
 
 ## Features
 
 | # | Feature | Module |
 |---|---------|--------|
-| 1 | RAG Knowledge Assistant (grounded, never hallucinates) | `src/rag/` |
-| 2 | Conversational AI customer interview | `pages/2_Apply_for_Loan.py` |
+| 1 | RAG Knowledge Assistant (answers only from policy text, refuses otherwise) | `src/rag/` |
+| 2 | Conversational AI customer interview | `app_pages/2_Apply_for_Loan.py` |
 | 3 | OCR document verification (PAN, Aadhaar, salary slip) | `src/ocr/` |
 | 4 | Mock CIBIL bureau API (swappable for a real bureau) | `src/api/` |
 | 5 | PyTorch MLP default-risk model (selected via 6-model experimentation) | `src/ml/` |
 | 6 | Agentic Workflow with Human-in-the-Loop (LangGraph) | `src/agent/` |
 | 7 | Deterministic, explainable business rule engine | `src/decision/rule_engine.py` |
-| 8 | Executive KPI dashboard (Plotly) | `pages/4_Risk_Dashboard.py` |
-| 9 | Full application persistence | `src/database/` |
-| 10 | Executive PDF approval report | `src/decision/report_generator.py` |
-| 11 | Containerized deployment | `Dockerfile` |
+| 8 | Input and output guardrails (prompt-injection blocking, PII masking) | `src/safety/guardrails.py` |
+| 9 | Semantic cache (FAISS + Hugging Face embeddings) | `src/safety/semantic_cache.py` |
+| 10 | Telemetry logging (cache hits, guardrail blocks, latency) | `src/safety/telemetry.py` |
+| 11 | System Health dashboard | `app_pages/6_System_Health.py` |
+| 12 | LLM tracing with LangSmith | environment variables |
+| 13 | Executive KPI dashboard (Plotly) | `app_pages/4_Risk_Dashboard.py` |
+| 14 | Full application persistence | `src/database/` |
+| 15 | Executive PDF approval report | `src/decision/report_generator.py` |
+| 16 | Grouped sidebar navigation with a light theme | `app.py` |
+| 17 | Containerized deployment | `Dockerfile`, `docker-compose.yml` |
 
 ## Tech Stack
 
-- **Frontend:** Streamlit
+- **Frontend:** Streamlit (`st.navigation`, custom light theme)
 - **LLM:** Groq API (Llama 3)
 - **Agentic AI:** LangGraph, LangChain
 - **RAG:** FAISS, HuggingFace embeddings
+- **Safety & Performance:** regex guardrails, FAISS semantic cache
+- **Observability:** JSONL telemetry, LangSmith
 - **ML:** PyTorch, TensorFlow, scikit-learn
 - **OCR:** PaddleOCR (degrades gracefully to manual entry if unavailable)
 - **Database:** SQLite via SQLAlchemy
 - **Visualization:** Plotly
 - **Reporting:** ReportLab
-- **Deployment:** Docker, Docker Compose, GitHub + Streamlit Cloud
+- **Deployment:** Docker , Docker Compose
 
 ## Folder Structure
 
 ```text
 loan-guard-enterprise-ai/
-├── app.py                      # Streamlit entry point (Home)
+├── app.py                      # Streamlit entry point (st.navigation grouped sidebar)
 ├── config.py                   # single source of truth for constants
 ├── requirements.txt
-├── Dockerfile                  # Docker image definition
-├── docker-compose.yml          # Container orchestration
+├── Dockerfile                  # Docker image definition 
+├── docker-compose.yml          # Container orchestration + persistent volumes
 ├── .env.example
 ├── data/
-│   ├── loan_dataset.csv        # synthetic by default — swap in the real Kaggle CSV
+│   ├── loan_dataset.csv        # Kaggle loan dataset (4,000 rows, 9 columns)
 │   └── bank_policy.pdf         # RAG source document
-├── pages/
+├── app_pages/
 │   ├── 1_Upload_Documents.py
 │   ├── 2_Apply_for_Loan.py
 │   ├── 3_AI_Assistant.py
 │   ├── 4_Risk_Dashboard.py
-│   └── 5_Approval_Report.py
+│   ├── 5_Approval_Report.py
+│   └── 6_System_Health.py
 ├── src/
 │   ├── rag/                    # loader, FAISS vectorstore, QA chain, policy PDF builder
 │   ├── ocr/                    # PaddleOCR extractor
 │   ├── api/                    # mock CIBIL bureau client + optional FastAPI wrapper
 │   ├── agent/                  # LangGraph state machine for underwriting orchestration
 │   ├── ml/                     # dataset generator, experimentation, training, inference
+│   ├── safety/                 # guardrails, semantic cache, telemetry
+│   ├── voice/                  # speech-to-text and text-to-speech
 │   ├── decision/               # rule engine, explainer, PDF report generator
 │   ├── database/               # SQLAlchemy models + repository layer
-│   └── utils/                  # logger, validators, UI theme
+│   └── utils/                  # logger, validators, language detection, UI theme
 └── docs/architecture.md
 ```
 
 ## ML Pipeline & Experimentation
 
-Trained on the [Kaggle loan-approval dataset](https://www.kaggle.com/datasets/architsharma01/loan-approval-prediction-dataset). Kaggle requires an authenticated download, so `src/ml/generate_sample_dataset.py` ships a schema-compatible synthetic dataset (4,000 rows) so the pipeline runs out of the box. To use the real dataset:
+Trained on a 4,000-row, 9-column loan dataset downloaded from Kaggle (`data/loan_dataset.csv`). Because Kaggle requires an authenticated download, `src/ml/generate_sample_dataset.py` also ships a schema-compatible synthetic dataset so the pipeline runs out of the box. To use a different dataset, place the CSV at `data/loan_dataset.csv`, rename its columns to match `config.ML_FEATURE_COLUMNS` and `config.ML_TARGET_COLUMN`, then re-run `python -m src.ml.train_model`.
 
-```bash
-kaggle datasets download -d architsharma01/loan-approval-prediction-dataset
-unzip loan-approval-prediction-dataset.zip -d data/
-# rename columns to match config.ML_FEATURE_COLUMNS + config.ML_TARGET_COLUMN
-```
 
-**Model Experimentation:** `src/ml/experimentation.py` performs stratified 5-fold cross-validation across six algorithms: Logistic Regression, Random Forest, Gradient Boosting, XGBoost, a PyTorch MLP, and a TensorFlow MLP.
+**Model Experimentation:** `src/ml/experimentation.py` benchmarks six algorithms — Logistic Regression, Random Forest, Gradient Boosting, XGBoost, a PyTorch MLP, and a TensorFlow MLP — using stratified 5-fold cross-validation.
 
-Based on the evaluation metrics (prioritizing ROC AUC and recall on the approved class), the PyTorch MLP was selected for production.
+The PyTorch MLP achieved the highest recall (0.7961) and ROC AUC (0.9375) on the approved class and was selected for production.
 
 **Production Metrics** (`src/ml/artifacts/metrics.json`):
 
@@ -122,8 +139,8 @@ The underwriting decision process is orchestrated by a LangGraph `StateGraph` in
 1. **`score_ml`**: The PyTorch MLP evaluates the application and outputs a default probability and risk tier.
 2. **`evaluate_rules`**: The deterministic rule engine evaluates the applicant against policy rules (Prime, Standard, Conditional, Reject).
 3. **Conditional Edge**: If the application triggers a manual review rule (e.g., Rule 3 — Conditional), the graph routes to `human_review`.
-4. **`human_review`**: The graph uses `interrupt()` to pause execution and persist state via `MemorySaver`. The application is flagged for an underwriter.
-5. **`finalize`**: Once the human approves/rejects (or if no review is needed), the graph resumes and finalizes the decision.
+4. **`human_review`**: The graph is compiled with `interrupt_before=["human_review"]` and the `MemorySaver` checkpointer, so it pauses before this node and persists its state. The application is routed to an underwriter for Human-in-the-Loop review.
+5. **`finalize`**: Once the underwriter approves or rejects (or immediately if no review is needed), the graph resumes and finalizes the decision.
 
 ## RAG Pipeline
 
@@ -131,6 +148,29 @@ The underwriting decision process is orchestrated by a LangGraph `StateGraph` in
 - `src/rag/loader.py` — loads + chunks the PDF (`RecursiveCharacterTextSplitter`)
 - `src/rag/vectorstore.py` — embeds chunks with a HuggingFace sentence-transformer, indexes in FAISS, caches to disk
 - `src/rag/qa_chain.py` — retrieves top-k chunks, forces Groq/Llama 3 to answer only from that context, returns a fixed refusal message otherwise
+
+## Enterprise Safety & Guardrails
+
+`src/safety/guardrails.py` wraps the assistant with two layers of protection:
+
+- **Input guardrails:** regex-based checks block prompt-injection attempts and off-topic queries before they reach the retrieval chain or the LLM.
+- **Output guardrails:** PII patterns (PAN and Aadhaar numbers) are masked before the final answer is returned to the user.
+
+Every block is recorded in the telemetry stream.
+
+## Semantic Caching
+
+`src/safety/semantic_cache.py` embeds each query with a Hugging Face sentence-transformer and stores it in a FAISS index. When a user asks a semantically similar question, the cached answer is returned instantly, which saves LLM API calls and reduces latency. Cache hits are recorded in the telemetry stream.
+
+## Observability & Telemetry
+
+- **Telemetry:** `src/safety/telemetry.py` logs system events — cache hits, guardrail blocks and latency — to a JSONL file.
+- **System Health page:** `app_pages/6_System_Health.py` reads the telemetry log and displays Total Queries, Cache Hits, Blocked Guardrails and Average Latency.
+- **LangSmith:** LLM calls are traced through LangSmith by setting `LANGCHAIN_TRACING_V2` and `LANGCHAIN_API_KEY` (see [Environment Variables](#environment-variables)).
+
+## User Interface
+
+`app.py` builds the app with Streamlit's `st.navigation`, which groups the sidebar into three sections: **Customer Portal**, **Underwriter Portal** and **System Admin**. A clean light theme is applied with CSS. Page files live in `app_pages/` (not `pages/`) so that Streamlit's automatic page routing does not conflict with `st.navigation`.
 
 ## Multilingual Voice AI
 
@@ -169,7 +209,7 @@ If the interview's active language wasn't English, the approval explanation is a
 
 ### Installation of Whisper
 
-Voice input needs one Whisper backend — `faster-whisper` (recommended, CPU-friendly CTranslate2 build) is tried first, `openai-whisper` second. Both are in `requirements.txt`; installing either is enough:
+Voice input needs one Whisper backend — `faster-whisper` (recommended, CPU-friendly CTranslate2 build) is tried first, `openai-whisper` second. `faster-whisper` is in `requirements.txt`; `openai-whisper` is an optional fallback you can install yourself:
 
 ```bash
 pip install faster-whisper      # recommended — faster on CPU
@@ -232,17 +272,36 @@ streamlit run app.py
 
 ## Docker Deployment
 
-The entire application is containerized for reliable deployment across environments.
+The entire application is containerized for reliable deployment across environments. The `Dockerfile` installs CPU-only PyTorch to keep the image small.
 
 ```bash
 docker compose up --build -d
 ```
 
-The app will be accessible at <http://localhost:8501>. The `docker-compose.yml` mounts the `data/` directory to persist your SQLite database and FAISS indexes across container restarts.
+The app will be accessible at <http://localhost:8501>. The `docker-compose.yml` mounts two volumes:
+
+- `./data` — persists the SQLite database and FAISS indexes
+- the Hugging Face cache — persists downloaded embedding models
+
+Both survive container restarts, so indexes and models are not rebuilt or re-downloaded each time.
 
 ## Environment Variables
 
-See `.env.example` — at minimum you need `GROQ_API_KEY` for the AI Assistant page; every other feature works without any external API key.
+See `.env.example`.
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GROQ_API_KEY` | For the AI Assistant page | Groq API key for Llama 3 |
+| `LANGCHAIN_TRACING_V2` | For LangSmith tracing | Set to `true` to trace LLM calls |
+| `LANGCHAIN_API_KEY` | For LangSmith tracing | LangSmith API key |
+
+```env
+GROQ_API_KEY=your_key_here
+LANGCHAIN_TRACING_V2=true
+LANGCHAIN_API_KEY=your_langsmith_key_here
+```
+
+Every other feature works without any external API key.
 
 ## Streamlit Deployment
 
@@ -261,8 +320,9 @@ PaddleOCR's model weights download on first use — if Streamlit Cloud's environ
 While LoanGuard demonstrates a production-style architecture, the current implementation has the following scope boundaries:
 
 - **Mock Bureau Integration:** CIBIL data is fetched via a deterministic mock provider. A production system would require secure, authenticated integration with a live bureau (Experian/Equifax/CIBIL).
-- **Synthetic Data:** The default PyTorch MLP is trained on a schema-compatible synthetic dataset. While the pipeline supports the real Kaggle dataset, real-world banking data requires far more rigorous feature engineering and bias mitigation.
-- **Authentication:** The Streamlit application does not currently implement user authentication. Any user can access the customer interview or the Risk Dashboard. A production system requires RBAC (Role-Based Access Control) to separate customer access from underwriter access.
+- **Public Dataset:** The PyTorch MLP is trained on a public 4,000-row Kaggle dataset. Real-world banking data requires far more rigorous feature engineering and bias mitigation.
+- **Authentication:** The Streamlit application does not currently implement user authentication. The Customer, Underwriter and System Admin navigation groups organize the pages but do not enforce access. A production system requires RBAC (Role-Based Access Control) to separate customer access from underwriter access.
+- **Pattern-Based Guardrails:** Input guardrails use regex matching, so they catch known prompt-injection and off-topic patterns but are not a substitute for a model-based classifier.
 - **Local Queue for Human Review:** The LangGraph human-in-the-loop workflow uses an in-memory `MemorySaver` checkpointer. If the Streamlit server restarts, pending reviews are lost. A production system would use a persistent database checkpointer (e.g., Postgres) and a proper ticketing queue.
 - **Monolithic Deployment:** The app is deployed as a single container. At enterprise scale, the OCR extraction, RAG pipeline, and ML inference would be decoupled into microservices to scale independently.
 

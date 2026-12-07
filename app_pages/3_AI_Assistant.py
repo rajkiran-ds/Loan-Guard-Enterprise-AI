@@ -9,14 +9,11 @@ shown in an expander so the answer is auditable, not just plausible.
 from __future__ import annotations
 
 import streamlit as st
-
 from src.rag.multilingual_chat import ask_multilingual
 from src.utils.language import SUPPORTED_LANGUAGES, detect_language, language_name
-from src.utils.ui_theme import apply_theme
 from src.voice.stt import SpeechToText
 from src.voice.tts import synthesize
 
-apply_theme("AI Assistant")
 
 st.markdown('<div class="lg-kicker">Feature 1 · Grounded RAG Assistant</div>', unsafe_allow_html=True)
 st.title("💬 Bank Policy Assistant")
@@ -26,7 +23,7 @@ st.caption(
 )
 st.caption("🌐 Ask in English, Telugu, Hindi, Tamil, or Kannada — the assistant replies in the same language.")
 
-# --- NEW: Multilingual Voice AI — mode toggle + mic input ---
+# --- Multilingual Voice AI — mode toggle + mic input ---
 input_mode = st.radio("Input mode", ["📝 Text", "🎙️ Voice"], horizontal=True, label_visibility="collapsed")
 voice_question = None
 if input_mode == "🎙️ Voice":
@@ -74,8 +71,7 @@ if "pending_question" in st.session_state:
     user_question = st.session_state.pop("pending_question")
 
 if user_question:
-    # --- NEW: Multilingual Voice AI — detect language, honor the sidebar
-    # preference if the user pinned one, otherwise auto-detect per message. ---
+    # --- Multilingual Voice AI — detect language, honor the sidebar preference ---
     preferred = st.session_state.get("preferred_language", "auto")
     detected_lang = preferred if preferred in SUPPORTED_LANGUAGES else detect_language(user_question)
 
@@ -88,9 +84,21 @@ if user_question:
         try:
             with st.spinner("Checking bank policy..."):
                 result = ask_multilingual(user_question, lang=detected_lang)
+            
+            # --- NEW OBSERVABILITY & GUARDRAIL UI ---
+            # We use getattr() to gracefully handle if the wrapper doesn't pass the flag
+            if getattr(result, "cached", False):
+                st.toast("⚡ Semantic Cache Hit! (Answered instantly)", icon="⚡")
+                st.info("⚡ *Answer retrieved from Semantic Cache (No LLM call)*")
+            elif not getattr(result, "grounded", True):
+                st.warning("⚠️ *Guardrail Triggered or Policy Not Found*")
+            
+            # Display the answer
             st.markdown(result.answer)
+            
             lang_label = f"🌐 Replied in {language_name(result.language)}"
             st.caption(lang_label)
+            
             if result.source_chunks:
                 with st.expander("Source policy chunks (English, from bank_policy.pdf)"):
                     for i, chunk in enumerate(result.source_chunks, start=1):
